@@ -1,6 +1,6 @@
-## Source code origination
+## Source Code Organization
 
-File structure of a plugin
+The file structure of a plugin should be organized as follows:
 
 ```txt
 |- common/
@@ -14,11 +14,12 @@ File structure of a plugin
 |- views/
 ```
 
-Legacy folders such as `Enum` `Interface` `Basics` `Shared` should be removed during refactoring.
+During the refactoring process, it is recommended to remove legacy folders such as `Enum`, `Interface`, `Basics`, and `Shared`.
 
-## Code style
+## Code Style
 
-* Please fix all eslint problems you see.
-* File name and folder name should be in kebab-case.
-* Interfaces should start with a capital `I`.
- 
+To ensure code quality and consistency, please adhere to the following guidelines:
+
+- Resolve all ESLint issues that are identified in the code.
+- Use kebab-case for both file names and folder names.
+- Interfaces should be named starting with a capital "I".
