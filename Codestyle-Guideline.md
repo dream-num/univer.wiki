@@ -12,9 +12,13 @@ The file structure of a plugin should be organized as follows:
   |- operations/
 |- controllers/
 |- views/
+|- plugin.ts
+|- index.ts
 ```
 
 During the refactoring process, it is recommended to remove legacy folders such as `Enum`, `Interface`, `Basics`, and `Shared`.
+
+Avoid creating barrel imports (index.ts) unless it is the main root index.ts file of a plugin.
 
 ## Code Style
 
