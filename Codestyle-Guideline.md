@@ -2,7 +2,7 @@
 
 The file structure of a plugin should be organized as follows:
 
-```txt
+```
 |- common/
 |- models/
 |- services/
