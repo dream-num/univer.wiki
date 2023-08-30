@@ -24,6 +24,7 @@ Avoid creating barrel imports (index.ts) unless it is the main root index.ts fil
 
 To ensure code quality and consistency, please adhere to the following guidelines:
 
-- Resolve all ESLint issues that are identified in the code.
 - Use kebab-case for both file names and folder names.
+- Folder names should be in plural format.
 - Interfaces should be named starting with a capital "I".
+- Resolve all ESLint issues that are identified in the code.
