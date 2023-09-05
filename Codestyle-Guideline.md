@@ -20,7 +20,7 @@ During the refactoring process, it is recommended to remove legacy folders such 
 
 Avoid creating barrel imports (index.ts) unless it is the main root index.ts file of a plugin.
 
-## Code Style
+## Naming convensions
 
 To ensure code quality and consistency, please adhere to the following guidelines:
 
@@ -28,3 +28,4 @@ To ensure code quality and consistency, please adhere to the following guideline
 - Folder names should be in plural format.
 - Interfaces should be named starting with a capital "I".
 - Resolve all ESLint issues that are identified in the code.
+- Do use conventional type names including .service, .controller, .menu, .command, .mutation, and .operation. Invent additional type names if you must but take care not to create too many.
