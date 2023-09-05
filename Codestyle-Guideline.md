@@ -20,7 +20,7 @@ During the refactoring process, it is recommended to remove legacy folders such 
 
 Avoid creating barrel imports (index.ts) unless it is the main root index.ts file of a plugin.
 
-## Naming Convensions
+## Naming Conventions
 
 To ensure code quality and consistency, please adhere to the following guidelines:
 
