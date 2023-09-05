@@ -18,7 +18,9 @@ export const enum CommandType {
 * `COMMAND` 负责根据特定的业务逻辑创建、编排和执行 `MUTATION` 或 `OPERATION`，例如一个 **删除行 `COMMAND`** 会生成一个 **删除行 `MUTATION`** 和用于 redo 的一个 **插入行 `MUTATION`** 及一个 **设置单元格内容 `MUTATION`**
   * `COMMAND` 是业务逻辑的主要承载者，如果对于一个 _用户操作行为_ 需要根据应用的状态来触发不同的 _底层行为_ —— 例如 _用户点击加粗文字按钮_ 时 需要根据当前选区范围来决定 _加粗操作的生效范围_ —— 相应的判断应该由 `COMMAND` 完成
 * `MUTATION` 是对落盘数据所做的变更，涉及协同编辑的冲突处理，例如插入行列，修改单元格内容，修改筛选范围等等操作
+  * 不可以再派发其他任何命令
 * `OPERATION` 是对不落盘数据（或称应用状态）所做的变更，不涉及冲突处理，例如修改滚动位置、修改侧边栏状态等等
+  * 不可以再派发其他任何命令
 
 ## 协同编辑
 
@@ -43,3 +45,12 @@ export interface ICommandInfo<T extends object = object> {
 对于协同编辑而言 collaboration-plugin 可以监听所有 `MUTATION` 类型命令，并通过协同编辑算法将 `MUTATION` 发送到其他协同端，再通过 `ICommandService` 重新执行这些 `MUTATION`。
 
 ## 操作录制和回放
+
+通过监听 `OPERATION` 和 `MUTATION` 的执行，插件可以将用户的操作行为记录下来，并且可以在此基础上实现：
+
+* 协同光标
+* 类似于飞书视频的 Magic Share
+* 宏录制
+* AppScript
+
+等等
