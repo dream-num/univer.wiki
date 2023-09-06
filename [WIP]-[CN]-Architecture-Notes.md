@@ -13,16 +13,16 @@
 ![plugin](https://github.com/dream-num/univer/assets/12122021/7c7706f7-39a2-46e2-8840-2b0acd14c42d)
 
 1.  插件的目的
-  a.  Univer 应用的功能按照业务类型（Sheet / Doc / Slide）、关注面（配置管理 / UI / 快捷键 / canvas 渲染）、功能（Sheet 基本操作 / Sheet 条件格式 / Sheet 筛选）等因素综合考虑，拆分成各个插件（plugin），组合成为一个 Univer 应用，以满足不同的运行环境（PC browser / Node / 移动端）、不同的功能集合需要、不同的配置要求、二次开发、三方插件等需求
+  1.  Univer 应用的功能按照业务类型（Sheet / Doc / Slide）、关注面（配置管理 / UI / 快捷键 / canvas 渲染）、功能（Sheet 基本操作 / Sheet 条件格式 / Sheet 筛选）等因素综合考虑，拆分成各个插件（plugin），组合成为一个 Univer 应用，以满足不同的运行环境（PC browser / Node / 移动端）、不同的功能集合需要、不同的配置要求、二次开发、三方插件等需求
 2.  插件的内容
-  a.  要求：一个插件向其他插件提供的能力需要封装成 public dependency，一个 public dependency 应该有相对稳定的接口
-  b.  插件内部的模块可以按照实际需要划分，例如一个实现 sheet 某项功能的插件可能需要定义一些 Controller 来处理业务逻辑
-  c.  public dependency 通过 DI 暴露给其他 plugin 内部的 module
-  d.  如果熟悉 Angular 的话，很容易发现这跟 NgModule 的概念非常相似
+  1.  要求：一个插件向其他插件提供的能力需要封装成 public dependency，一个 public dependency 应该有相对稳定的接口
+  2.  插件内部的模块可以按照实际需要划分，例如一个实现 sheet 某项功能的插件可能需要定义一些 Controller 来处理业务逻辑
+  3.  public dependency 通过 DI 暴露给其他 plugin 内部的 module
+  4.  如果熟悉 Angular 的话，很容易发现这跟 NgModule 的概念非常相似
 3.  插件依赖关系的管理
-  a.  插件的依赖关系由它们对 public dependency 的依赖关系所表达，不直接在 plugin之间直接建立依赖关系
-  b.  一个插件需要将它的 public dependency 注册到注入器中；实际编码中建议插件直接将其所有子模块（无论是否 public）都注入到注入器中，由于其他插件无法拿到内部模块的依赖注入 token，因此内部模块对于其他插件来说是不可见的
-c.  注入器有两层，一层由 Univer 根对象所持有，注入到这一层的插件应该是业务无关的；一层由 Univer 业务根对象持有，注入到这一层的插件应该和业务相关
+  1.  插件的依赖关系由它们对 public dependency 的依赖关系所表达，不直接在 plugin之间直接建立依赖关系
+  2.  一个插件需要将它的 public dependency 注册到注入器中；实际编码中建议插件直接将其所有子模块（无论是否 public）都注入到注入器中，由于其他插件无法拿到内部模块的依赖注入 token，因此内部模块对于其他插件来说是不可见的
+  3.  注入器有两层，一层由 Univer 根对象所持有，注入到这一层的插件应该是业务无关的；一层由 Univer 业务根对象持有，注入到这一层的插件应该和业务相关
 
 
 
