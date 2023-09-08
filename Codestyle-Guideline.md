@@ -16,6 +16,13 @@ The file structure of a plugin should be organized as follows:
 |- index.ts
 ```
 
+There are some limitions on what paths could a file import from.
+
+* common cannot import file in other folders
+* models can only import files from common
+* services can only import files from models and common
+* commands can only import files from common, models and services
+
 During the refactoring process, it is recommended to remove legacy folders such as `Enum`, `Interface`, `Basics`, and `Shared`.
 
 Avoid creating barrel imports (index.ts) unless it is the main root index.ts file of a plugin.
