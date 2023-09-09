@@ -36,3 +36,11 @@ To ensure code quality and consistency, please adhere to the following guideline
 - Interfaces should be named starting with a capital "I".
 - Resolve all ESLint issues that are identified in the code.
 - Do use conventional type names including .service, .controller, .menu, .command, .mutation, and .operation. Invent additional type names if you must but take care not to create too many.
+
+## Debugging
+
+We provided some Visual Studio Code (vscode) tasks to help you debug in vscode.
+
+After stating dev server, you can launch Edge or Chrome instance and debug in vscode.
+
+![image](https://github.com/dream-num/univer/assets/12122021/25da436c-2155-4ea0-8646-ff3b3dc23112)
