@@ -37,6 +37,13 @@ To ensure code quality and consistency, please adhere to the following guideline
 - Resolve all ESLint issues that are identified in the code.
 - Do use conventional type names including .service, .controller, .menu, .command, .mutation, and .operation. Invent additional type names if you must but take care not to create too many.
 
+## Clear code
+
+> Programs are meant to be ready by humans and only icidentally for computers to execute.
+
+* Do not expose properties or methods those are not necessary to be public.
+* Group related methods or properties together. Do not always use blank lines to separate them.
+
 ## Debugging
 
 We provided some Visual Studio Code (vscode) tasks to help you debug in vscode.
