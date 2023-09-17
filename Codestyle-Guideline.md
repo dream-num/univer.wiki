@@ -43,6 +43,7 @@ To ensure code quality and consistency, please adhere to the following guideline
 
 * Do not expose properties or methods those are not necessary to be public.
 * Group related methods or properties together. Do not always use blank lines to separate them.
+* Keep your concepts consistent by naming your variables consistenly.
 
 ## Debugging
 
