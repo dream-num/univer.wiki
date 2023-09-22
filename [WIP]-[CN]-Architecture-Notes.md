@@ -76,7 +76,6 @@ export class YourService {
 第三种办法是通过 `OnLifecycle` 装饰器
 
 ```ts
- */
 @OnLifecycle(LifecycleStages.Rendered, YourInjectionToken)
 export class YourInjectionDependency {
 }
