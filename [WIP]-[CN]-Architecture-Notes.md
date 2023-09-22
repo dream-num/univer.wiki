@@ -37,6 +37,51 @@
 * command 通过命令模式执行业务逻辑
 * UI 处理渲染和光标交互
 
+## 生命周期
+
+Univer 应用有如下这些生命周期：
+
+```ts
+export const enum LifecycleStages {
+    Starting,
+    Ready,
+    Rendered,
+    Steady,
+}
+```
+
+* `Starting` 注册插件，插件向 Univer 注入自己的 services 和 controllers
+* `Ready` Univer 业务实例已经创建，此时插件可以执行各自的初始化逻辑
+* `Rendered` UI 完成第一次渲染，此时插件可以访问 UI 并执行 UI 相关的逻辑
+* `Steady` 将会在 `Rendered` 生命周期后一段时间到达，如果一些逻辑可以延迟进行，则可以选择这个周期
+
+插件如果想要在某个生命周期事件执行对应的逻辑，可以使用如下的方法：
+
+第一种方法是注入生命周期服务 `LifeycleService`
+
+```ts
+export class YourService {
+    constructor(
+        @Inject(LifecycleService) private _lifecycleService: LifecycleService,
+    ) {
+        super();
+
+        this._lifecycleService.lifecycle$.subscribe((stage) => this._initModulesOnStage(stage));
+    }
+}
+```
+
+第二种方法是通过 plugin 的生命周期勾子
+
+第三种办法是通过 `OnLifecycle` 装饰器
+
+```ts
+ */
+@OnLifecycle(LifecycleStages.Rendered, YourInjectionToken)
+export class YourInjectionDependency {
+}
+```
+
 ## 命令系统
 
 ![command](https://github.com/dream-num/univer/assets/12122021/1de27a95-51fe-4e7b-92b9-97851fe84050)
