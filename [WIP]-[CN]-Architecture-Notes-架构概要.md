@@ -57,7 +57,7 @@ export const enum LifecycleStages {
 
 插件如果想要在某个生命周期事件执行对应的逻辑，可以使用如下的方法：
 
-第一种方法是注入生命周期服务 `LifeycleService`
+第一种方法是注入生命周期服务 `LifecycleService`
 
 ```ts
 export class YourService {
