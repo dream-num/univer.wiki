@@ -2,44 +2,35 @@
 
 这些设计的需求部分来自于 Univer 的产品规划，部分来自于团队成员参与别的项目研发所得到的 learning
 
-1. 100% 拥抱 web 技术栈。我们需要运行在相当多的环境里，要满足快速的迭代需求并让我们的客户、第三方 ISV、社区有二次开发的能力，能满足这些需求的只有以 web 技术为核心的技术栈。
-2. 插件化和高度可扩展性。Univer 的各个模块应当尽可能地以插件的方式存在，尽可能解耦插件之间的耦合关系，做到降低适配不同的用户需求、不同的运行环境的成本，同时降低二次开发的门槛。
-3. 单向依赖。Univer 的模块之间不允许循环依赖，这使得我们可以按照不同环境的需要加载所需的模块。
-4. 面向多平台做设计。解耦代码和具体运行环境的耦合关系，方便迁移到不同的运行环境当中。
-5. 面向高可测试性做设计。
+1. **100% 拥抱 web 技术栈**。Univer 需要运行在相当多的环境里，要满足快速的迭代需求并让客户、ISV、社区有二次开发的能力，能同时满足这些需求的只有以 web 技术为核心的技术栈。
+2. **插件化和高度可扩展性**。Univer 的各个模块应当尽可能地以插件的方式存在，尽可能解耦插件之间的耦合关系，做到降低适配不同的用户需求、不同的运行环境的成本，同时降低二次开发的门槛。
+3. **层次结构和单向依赖**。Univer 的模块之间不允许循环依赖，这使得我们可以按照不同环境的需要加载所需的层次和模块。
+4. **面向多平台做设计**。解耦代码和具体运行环境的耦合关系，方便迁移到不同的运行环境当中。
+5. **面向高可测试性做设计**。各个模块直接尽可能基于接口建立依赖关系，方便独立测试。
 
-## 插件系统
+## 插件和依赖注入
 
-![plugin](https://github.com/dream-num/univer/assets/12122021/7c7706f7-39a2-46e2-8840-2b0acd14c42d)
+<img width="962" alt="Snipaste_2023-10-17_11-41-48" src="https://github.com/dream-num/univer/assets/12122021/2102f948-4ede-49b2-ac7d-45adf943a5b5">
 
-* 插件的目的
-  * Univer 应用的功能按照业务类型（Sheet / Doc / Slide）、关注面（配置管理 / UI / 快捷键 / canvas 渲染）、功能（Sheet 基本操作 / Sheet 条件格式 / Sheet 筛选）等因素综合考虑，拆分成各个插件（plugin），组合成为一个 Univer 应用，以满足不同的运行环境（PC browser / Node / 移动端）、不同的功能集合需要、不同的配置要求、二次开发、三方插件等需求
-* 插件的内容
-  * 要求：一个插件向其他插件提供的能力需要封装成 public dependency，一个 public dependency 应该有相对稳定的接口
-  * 插件内部的模块可以按照实际需要划分，例如一个实现 sheet 某项功能的插件可能需要定义一些 Controller 来处理业务逻辑
-  * public dependency 通过 DI 暴露给其他 plugin 内部的 module
-  * 如果熟悉 Angular 的话，很容易发现这跟 NgModule 的概念非常相似
-* 插件依赖关系的管理
-  * 插件的依赖关系由它们对 public dependency 的依赖关系所表达，不直接在 plugin之间直接建立依赖关系
-  * 一个插件需要将它的 public dependency 注册到注入器中；实际编码中建议插件直接将其所有子模块（无论是否 public）都注入到注入器中，由于其他插件无法拿到内部模块的依赖注入 token，因此内部模块对于其他插件来说是不可见的
-  * 注入器有两层，一层由 Univer 根对象所持有，注入到这一层的插件应该是业务无关的；一层由 Univer 业务根对象持有，注入到这一层的插件应该和业务相关
+### 插件
 
-## 层次结构
+Univer 的模块需按照 **业务类型（Sheet / Doc / Slide）、关注面（配置管理 / UI / 快捷键 / canvas 渲染）、功能（Sheet 基本操作 / Sheet 条件格式 / Sheet 筛选、运行环境（桌面端 / 移动端 / Node.js 等）** 等因素综合考虑，拆分成各个插件（plugin），组合成为一个 Univer 应用。
 
-![layers](https://github.com/dream-num/univer/assets/12122021/0e0e2bf6-6d2a-4897-ad64-e981ac897102)
+基于插件的设计能够使得 Univer 能够满足多样的运行环境运行环境（PC browser / Node / 移动端）、不同的功能需求、不同的配置要求、二次开发、三方插件等需要。
 
-模块应当归属于以下不同的层次：
+典型的插件包括
 
-* model 存储业务数据
-* state 存储应用内部状态
-* service 按照关注点封装功能给上层模块使用
-* controller 封装业务逻辑
-* command 通过命令模式执行业务逻辑
-* UI 处理渲染和光标交互
+### 依赖注入
 
-## 生命周期
+插件内部可以根据实际需要将代码划分为下面 “层次结构” 一节中介绍的各个层次的模块，这些模块中的 service 和 controller 需要加入 Univer 的依赖注入系统，这样 Univer 就能自动解析这些模块之间的依赖关系并实例化这些模块。依赖注入系统的文档参考 [redi - redi](https://redi.wendell.fun/zh-CN)。
 
-Univer 应用有如下这些生命周期：
+### 插件的公有私有模块
+
+可以通过在每个插件的 index.ts 文件中导出这些模块的 token。如果一个模块的 token 被导出，那么其它的插件就可以 import 这些模块的 token，从而建立对这些模块的依赖关系，这些模块也就成为前一个插件的公有模块，反之就是私有模块。如果你熟悉 Angular 的话，很容易发现这跟 NgModule 的概念非常相似，只不过我们不用申明 exports 字段，而是用 es module 的 export 来区分公有模块。
+
+### 插件生命周期
+
+插件有如下四个生命周期
 
 ```ts
 export const enum LifecycleStages {
@@ -50,14 +41,36 @@ export const enum LifecycleStages {
 }
 ```
 
-* `Starting` 注册插件，插件向 Univer 注入自己的 services 和 controllers
-* `Ready` Univer 业务实例已经创建，此时插件可以执行各自的初始化逻辑
-* `Rendered` UI 完成第一次渲染，此时插件可以访问 UI 并执行 UI 相关的逻辑
-* `Steady` 将会在 `Rendered` 生命周期后一段时间到达，如果一些逻辑可以延迟进行，则可以选择这个周期
+* `Starting` plugin 挂载到 Univer 实例上的第一个生命周期，此时 Univer 业务实例尚未被创建。Plugin 在此生命周期中应该将自己模块加入到依赖注入系统当中。不建议在此生命周期之外初始化插件内部模块。
+* `Ready` Univer 的第一个业务实例已经创建，plugin 可以在此生命周期做大部分初始化工作。
+* `Rendered` 第一次渲染已经完成，plugin 可以在此生命周期进行需要依赖 DOM 的初始化工作。
+* `Steady` 在 `Rendered` 一段时间之后触发，plugin 可以在此生命周期进行非首屏必须得工作，以提升加载性能。
 
-插件如果想要在某个生命周期事件执行对应的逻辑，可以使用如下的方法：
+对应的，Plugin 类型上有四个生命周期勾子
 
-第一种方法是注入生命周期服务 `LifecycleService`
+```ts
+/**
+ * Plug-in base class, all plug-ins must inherit from this base class. Provide basic methods.
+ */
+export abstract class Plugin {
+    onStarting(_injector: Injector): void {}
+
+    onReady(): void {}
+
+    onRendered(): void {}
+
+    onSteady(): void {}
+}
+```
+
+除了这四个生命周期勾子之外，插件内部的模块可以使用 `OnLifecycle` 装饰器声明自己需要在特定的声明周期阶段初始化，例如
+
+```ts
+@OnLifecycle(LifecycleStages.Rendered, IMEInputController)
+export class IMEInputController extends Disposable {}
+```
+
+另外也可以通过注入 `LifecycleService` 来监听生命周期事件。
 
 ```ts
 export class YourService {
@@ -71,21 +84,50 @@ export class YourService {
 }
 ```
 
-第二种方法是通过 plugin 的生命周期勾子
+## 层次结构
 
-第三种办法是通过 `OnLifecycle` 装饰器
+![image](https://github.com/dream-num/univer/assets/12122021/d51f29b6-17c4-43e4-8362-c464669f3a1b)
+
+插件内部的模块基本应当归属于以下层次：
+
+* Rendering / UI 处理渲染和交互，包括 canvas 渲染和 React 组件
+* Controller 封装业务逻辑，派发 Command 等
+* Command 通过命令模式执行逻辑，修改下面 Service / Model 等层次的状态或数据
+* Service 按照关注点封装功能给上层模块使用，存储应用内部状态
+* Model 存储业务数据
+
+层次之间需要保持单向依赖关系，除部分 Controller 作为 MVVM 中的 view-model 之外可能持有对 UI 层对象的引用，其他层次禁止引用上层模块的代码。
+
+## 命令系统 Command
+
+对应用状态和数据的变更需要通过命令系统执行。Univer core 中提供了命令服务，其依赖注入 token 为 `ICommandService`。上层模块可以将业务逻辑封装在 Command 里，并通过命令系统获取到其他 services 从而执行业务逻辑。基于命令系统，Univer 可以通过简单的方式实现协同编辑、宏录制、撤销重做、跟随浏览等能力。
+
+plugin 可以通过 `ICommandService` 提供的 `registerCommand` 接口注册命令，并通过 `executeCommand` 接口执行命令：
 
 ```ts
-@OnLifecycle(LifecycleStages.Rendered, YourInjectionToken)
-export class YourInjectionDependency {
+export interface ICommand<P extends object = object, R = boolean> {
+    /**
+     * ${businessName}.${type}.${name}
+     */
+    readonly id: string;
+    readonly type: CommandType;
+
+    handler(accessor: IAccessor, params?: P): Promise<R>;
+
+    /** When this command is unregistered, this function would be called. */
+    onDispose?: () => void;
+}
+
+export interface ICommandService {
+    registerCommand(command: ICommand): IDisposable;
+
+    executeCommand<P extends object = object, R = boolean>(
+        id: string,
+        params?: P,
+        options?: IExecutionOptions
+    ): Promise<R> | R;
 }
 ```
-
-## 命令系统
-
-![command](https://github.com/dream-num/univer/assets/12122021/1de27a95-51fe-4e7b-92b9-97851fe84050)
-
-命令系统在 Univer 中的依赖注入 token 是 `ICommandService`，通过该 Service，上层模块可以将业务逻辑封装在 Command 里，从而降低模块直接的耦合度。并且基于 `ICommandService` 可以实现协同编辑、操作录制合回放等等能力。
 
 `Command` 一共有三种类型
 
@@ -141,48 +183,87 @@ export interface ICommandInfo<T extends object = object> {
 
 等等。
 
-## [WIP] Plugin 扩展能力 
+## 交互
 
-Univer 的架构上遵循“小核心”+“多插件”的模式。核心代码（主要是 core package）以及 plugin 均可以向其他插件提供扩展点以丰富 Univer 的功能，扩展点以 service 的方式提供。各个 package 提供的能力如下：
+Univer 提供了一些机制简化 UI 的开发，降低菜单、快捷键等在不同的设备以及交互组件内的工作量。功能插件无需关心 UI 上的细节，只需要专注于业务逻辑即可。
 
-* core package 提供核心能力
-  * 命令系统 command service
-    * 注册 command / mutation / operation
-    * 监听 command 的执行
-    * 在 command 派发 mutation 时允许 plugin 补充 mutation
-  * 日志 log service
-    * 打印不同基本的日志
-    * 控制日志的存储和上报方式
-  * 国际化 i18n service
-  * 权限 permission service
-    * 控制 command 的执行权限
-    * 控制文档的权限
-* base-ui 提供基础的操作和 UI 能力
-  * 基础组件
-    * 弹出对话框或通知 dialog service / notification service
-    * 提供基础的 React 组件
-  * 工具栏和菜单 menu service
-    * 在不同的位置注册菜单项 toolbar / context menu 等
-  * 快捷键 shortcut service
-    * 注册快捷键
-    * 获取快捷键
-  * 组件挂载点 panel service / popover service 等
-    * 在指定位置渲染自定义内容
-  * 复制粘贴
-    * 复制到剪贴板时补充写入剪贴板内容，从剪贴板粘贴时补充 mutation 或者修改 mutation
-* base-render 提供基础的渲染能力
-  * 渲染自定义
-  * 处理鼠标交互
-  * 渲染富文本内容
-* base-sheet 实现 sheet 基本功能 / 模型 / 命令 / 渲染
-  * 数据加载和落盘 data service
-    * 写入功能数据到 snapshot 的扩展逻辑，以及从 snapshot 读取数据到内存中初始化的扩展逻辑
-  * 协同编辑
-    * 补充 mutation 冲突处理的协同编辑算法
-  * 数据获取
-    * 干预单元格的展示值
-    * 干预数据写入 cell data 的过程
-    * 干预行列显示隐藏的状态
-    * 干预行筛选状态
-  * 权限 permission service
-    * 按照文档内部的结构来控制权限，例如 sheet 的子表和单元格
+### ShortcutService
+
+通过向 `IShortcutService` 注入 `IShortcutItem` 可以注册一个快捷键，并且配置它的键位、优先级、触发条件、执行的 Command 等。
+
+```ts
+export interface IShortcutItem<P extends object = object> {
+    /** This should reuse the corresponding command's id. */
+    id: string;
+    description?: string;
+
+    priority?: number;
+    /** A callback that will be triggered to examine if the shortcut should be invoked. */
+    preconditions?: (contextService: IContextService) => boolean;
+
+    /** A command can be bound to several bindings, with different static parameters perhaps. */
+    binding: number;
+    mac?: number;
+    win?: number;
+    linux?: number;
+
+    /** Static parameters of this shortcut. Would be send to `CommandService.executeCommand`. */
+    staticParameters?: P;
+}
+
+export interface IShortcutService {
+    registerShortcut(shortcut: IShortcutItem): IDisposable;
+
+    getCommandShortcut(id: string): string | null;
+}
+```
+
+### MenuService
+
+通过向 `IMenuService` 注册 `IMenuItem` 可以配置一个菜单项。
+
+```ts
+interface IMenuItemBase<V> {
+    /** ID of the menu item. Normally it should be the same as the ID of the command that it would invoke.  */
+    id: string;
+    title: string;
+    description?: string;
+    icon?: string;
+    tooltip?: string;
+
+    /** In what menu should the item display. */
+    positions: OneOrMany<MenuPosition | string>;
+
+    /** @deprecated this type seems unnecessary */
+    type: MenuItemType;
+    /** Determines how the label of the selector should display. */
+    display?: DisplayTypes;
+    /**
+     * Custom label component id.
+     * */
+    label?:
+        | string
+        | {
+              name: string;
+              props?: Record<string, string | number>;
+          };
+
+    hidden$?: Observable<boolean>;
+    disabled$?: Observable<boolean>;
+
+    /** On observable value that should emit the value of the corresponding selection component. */
+    value$?: Observable<V>;
+    onClose?: () => void;
+}
+
+export interface IMenuService {
+    menuChanged$: Observable<void>;
+
+    addMenuItem(item: IMenuItem): IDisposable;
+
+    /** Get menu items for display at a given position or a submenu. */
+    getMenuItems(position: MenuPosition | string): Array<IDisplayMenuItem<IMenuItem>>;
+    getMenuItem(id: string): IMenuItem | null;
+}
+```
+
