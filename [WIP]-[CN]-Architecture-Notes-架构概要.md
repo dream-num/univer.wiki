@@ -22,11 +22,13 @@ Univer 的模块需按照 **业务类型（Sheet / Doc / Slide）、关注面（
 
 ### 依赖注入
 
-插件内部可以根据实际需要将代码划分为下面 “层次结构” 一节中介绍的各个层次的模块，这些模块中的 service 和 controller 需要加入 Univer 的依赖注入系统，这样 Univer 就能自动解析这些模块之间的依赖关系并实例化这些模块。依赖注入系统的文档参考 [redi - redi](https://redi.wendell.fun/zh-CN)。
+插件内部可以根据实际需要将代码划分为下面 “层次结构” 一节中介绍的各个层次的模块，这些模块中的 service 和 controller 需要加入 Univer 的依赖注入系统，这样 Univer 就能自动解析这些模块之间的依赖关系并实例化这些模块。
+
+依赖注入系统的文档参考 [redi - redi](https://redi.wendell.fun/zh-CN)。
 
 ### 插件的公有私有模块
 
-可以通过在每个插件的 index.ts 文件中导出这些模块的 token。如果一个模块的 token 被导出，那么其它的插件就可以 import 这些模块的 token，从而建立对这些模块的依赖关系，这些模块也就成为前一个插件的公有模块，反之就是私有模块。如果你熟悉 Angular 的话，很容易发现这跟 NgModule 的概念非常相似，只不过我们不用申明 exports 字段，而是用 es module 的 export 来区分公有模块。
+可以通过在每个插件的 index.ts 文件中导出这些模块的依赖注入 identifier。如果一个模块的 identifier 被导出，那么其它的插件就可以 import 这些模块的 identifier，从而建立对这些模块的依赖关系，这些模块也就成为前一个插件的公有模块，反之就是私有模块。如果你熟悉 Angular 的话，很容易发现这跟 NgModule 的概念非常相似，只不过我们不用申明 exports 字段，而是用 es module 的 export 来区分公有模块。
 
 ### 插件生命周期
 
@@ -63,7 +65,7 @@ export abstract class Plugin {
 }
 ```
 
-除了这四个生命周期勾子之外，插件内部的模块可以使用 `OnLifecycle` 装饰器声明自己需要在特定的声明周期阶段初始化，例如
+除了这四个生命周期勾子之外，插件内部的模块可以使用 `OnLifecycle` 装饰器声明自己需要在特定的生命周期阶段初始化，例如
 
 ```ts
 @OnLifecycle(LifecycleStages.Rendered, IMEInputController)
