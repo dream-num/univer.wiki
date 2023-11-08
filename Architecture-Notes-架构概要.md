@@ -1,0 +1,1 @@
+请移步 [Architecture Notes 架构概要](https://github.com/dream-num/univer/blob/dev/docs/zh/achitecture.md#architecture-notes-%E6%9E%B6%E6%9E%84%E6%A6%82%E8%A6%81)
