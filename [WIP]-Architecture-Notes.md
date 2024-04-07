@@ -1,1 +1,0 @@
-The architecture of Univer front would be explained in detail in this article.
